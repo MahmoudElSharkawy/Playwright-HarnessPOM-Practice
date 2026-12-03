@@ -3,7 +3,7 @@
     "package.json"
   ],
   "body_path": "memory/gotchas/ado-case-creation-required-identifiers.md",
-  "content_hash": "sha256:ffbd50416b55c903cd5db0497588be8fdf132f97a5492d401af4d7bf2d9f58f8",
+  "content_hash": "sha256:b8fe69d7c09f3312e66e44393adaa836b45802350ab87cff751e84d25681a020",
   "created_at": "2026-10-30T19:15:28+02:00",
   "evidence": [],
   "id": "gotcha.ado-case-creation-required-identifiers",
@@ -19,5 +19,5 @@
   ],
   "title": "Harness 4.3.1 ADO creation blocks required iteration and area IDs",
   "type": "gotcha",
-  "updated_at": "2026-10-30T19:15:58+02:00"
+  "updated_at": "2026-12-03T11:25:37+02:00"
 }

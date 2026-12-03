@@ -11,6 +11,7 @@ import { CreatedAccountPage } from '../src/pages/CreatedAccountPage';
 import { ProductsPage } from '../src/pages/ProductsPage';
 import { CartPage } from '../src/pages/CartPage';
 import { CheckoutPage } from '../src/pages/CheckoutPage';
+import { startUiScreenshotTiming } from '../src/utils/UiScreenshot';
 
 let testData: typeof import('../resources/testData/LoginTestJsonFile.json');
 let apisCustomers: ApisCustomers | undefined;
@@ -26,6 +27,8 @@ const timestamp = new Date().toISOString().replace(/[-T:.Z]/g, '') + '-' + rando
 
 // Keep password inputs out of protocol traces; retain the existing failure media policy.
 test.use({ trace: 'off' });
+
+test.beforeEach('Track UI screenshot budget', startUiScreenshotTiming);
 
 test.describe('Story 84 — Customer sign in and sign out', () => {
   test('TC116: Authenticate registered customer with correct email and password', async () => {

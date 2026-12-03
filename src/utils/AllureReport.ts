@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { allureConfig } from '../config/reporting';
+import { annotateNativeFailureScreenshots } from './ScreenshotReporter';
 
 /** Records locator-bearing Allure steps and generates Allure 3 after every reporter has flushed. Reporting never changes test outcomes. */
 export default class AllureReport extends AllureReporter {
@@ -25,9 +26,12 @@ export default class AllureReport extends AllureReporter {
       ? attachments : attachments.filter(attachment => !attachment.contentType.startsWith('video/'));
   }
 
-  /** Forward a separate result view so other reporters still receive videos. */
+  /** Forward an Allure attachment view with the chosen video and screenshot settings. */
   async onTestEnd(test: TestCase, result: TestResult): Promise<void> {
-    await super.onTestEnd(test, { ...result, attachments: this.reportAttachments(result.attachments) });
+    const settings = test.parent.project()?.metadata.screenshots ?? this.config?.metadata.screenshots;
+    const attachments = annotateNativeFailureScreenshots(this.reportAttachments(result.attachments),
+      settings, this.config?.configFile);
+    await super.onTestEnd(test, { ...result, attachments });
   }
 
   /** Keeps stable step identities and parents for Allure without changing native events. */

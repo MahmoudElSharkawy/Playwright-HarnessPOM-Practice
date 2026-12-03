@@ -1,10 +1,13 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
+import { UiActions } from '../utils/UiActions';
 import { focusByTab } from '../utils/KeyboardActions';
 import { expectToBeVisible, expectToBeHidden, expectToHaveText, expectToBeEnabled } from '../utils/Expects';
 
 export class HeaderPage {
   readonly page: Page;
+  private readonly ui = new UiActions();
+
   // Locators
   private readonly signupLogin_link: Locator;
   private readonly logout_link: Locator;
@@ -25,29 +28,29 @@ export class HeaderPage {
 
   ///// Actions
   async openLogin(): Promise<void> {
-    await step('Open Signup / Login', async () => this.signupLogin_link.click());
+    await step('Open Signup / Login', async () => this.ui.click(this.signupLogin_link));
   }
 
   async openCart(): Promise<void> {
-    await step('Open the Cart', async () => this.cart_link.click());
+    await step('Open the Cart', async () => this.ui.click(this.cart_link));
   }
 
   async openProducts(): Promise<void> {
-    await step('Open Products', async () => this.products_link.click());
+    await step('Open Products', async () => this.ui.click(this.products_link));
   }
 
   async logout(): Promise<void> {
-    await step('Log out of the customer session', async () => this.logout_link.click());
+    await step('Log out of the customer session', async () => this.ui.click(this.logout_link));
   }
 
   async deleteAccount(): Promise<void> {
-    await step('Delete the signed-in test account', async () => this.deleteAccount_link.click());
+    await step('Delete the signed-in test account', async () => this.ui.click(this.deleteAccount_link));
   }
 
   async logoutWithKeyboard(): Promise<void> {
     await step('Reach and activate Logout with the keyboard', async () => {
       await focusByTab(this.page, this.logout_link);
-      await this.logout_link.press('Enter');
+      await this.ui.press(this.logout_link, 'Enter');
     });
   }
 

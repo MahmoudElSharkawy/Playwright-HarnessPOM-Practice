@@ -3,9 +3,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as allure from 'allure-js-commons';
 import { ProductsPage } from '../src/pages/ProductsPage';
+import { startUiScreenshotTiming } from '../src/utils/UiScreenshot';
 
 let testData: typeof import('../resources/testData/ProductSearchTestJsonFile.json');
 let productsPage: ProductsPage;
+
+test.beforeEach('Track UI screenshot budget', startUiScreenshotTiming);
 
 test.describe('Story 87 — Search the Product Catalog', () => {
   test('TC134: Verify Product Search Input and Action are Displayed on Products Page', async () => {

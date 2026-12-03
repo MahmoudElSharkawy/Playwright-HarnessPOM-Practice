@@ -1,0 +1,107 @@
+import { test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import type { ScreenshotSettings } from '../config/reporting';
+import { annotateScreenshot, type Box } from './ScreenshotImage';
+
+type Targets = {boxes: Box[]; visible: number};
+
+const testStarts = new WeakMap<TestInfo, number>();
+
+/** Record the screenshot budget in a dependency-free Playwright beforeEach hook. */
+export function startUiScreenshotTiming(): void {
+  testStarts.set(test.info(), performance.now());
+}
+
+/** Intersection rectangles account for scroll containers and frame clipping. Use only stable, visible boxes. */
+async function visibleTargets(locator: Locator, fullPage: boolean, collection: boolean): Promise<Targets | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      locator.evaluateAll(async (elements, options) => {
+        if (!elements.length) return {boxes: [], visible: 0};
+        if (!options.collection && elements.length !== 1) return undefined;
+        let frame: Window = window;
+        let x = 0, y = 0;
+        while (frame !== frame.top) {
+          const host = frame.frameElement as HTMLElement | null;
+          if (!host) return undefined;
+          const rect = host.getBoundingClientRect();
+          const style = frame.parent.getComputedStyle(host);
+          // Scaled or rotated frames require a transform we cannot infer from the bounding rectangle.
+          if (rect.width !== host.offsetWidth || rect.height !== host.offsetHeight ||
+              style.transform !== 'none') return undefined;
+          x += rect.left + host.clientLeft + parseFloat(style.paddingLeft);
+          y += rect.top + host.clientTop + parseFloat(style.paddingTop);
+          frame = frame.parent;
+        }
+        if (options.fullPage) { x += frame.scrollX; y += frame.scrollY; }
+        return new Promise<Targets | undefined>(done => {
+          const observer = new IntersectionObserver(entries => {
+            clearTimeout(timeout);
+            observer.disconnect();
+            const boxes: Box[] = [];
+            let visible = 0;
+            for (const entry of entries) {
+              const r = entry.intersectionRect;
+              if (!r.width || !r.height || !entry.target.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+              visible++;
+              if (boxes.length < 10) boxes.push({x: r.x + x, y: r.y + y, width: r.width, height: r.height});
+            }
+            done({boxes, visible});
+          });
+          const timeout = setTimeout(() => { observer.disconnect(); done(undefined); }, 250);
+          for (const element of elements) observer.observe(element);
+        });
+      }, {fullPage, collection}),
+      new Promise<undefined>(done => { timer = setTimeout(() => done(undefined), 350); }),
+    ]);
+  } catch { return undefined; }
+  finally { clearTimeout(timer); }
+}
+
+export async function captureUi(kind: 'Action' | 'Assertion', title: string, receiver: Page | Locator,
+  failed: boolean, target?: Locator, collection = false): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const info = test.info();
+    const settings: ScreenshotSettings | undefined = info.project.metadata.screenshots ?? info.config.metadata.screenshots;
+    if (!settings || (!failed && (settings.mode === 'only-on-failure' || (kind === 'Action' && settings.mode === 'on-expect')))) return;
+    const isLocator = 'page' in receiver;
+    const page = isLocator ? receiver.page() : receiver;
+    if (page.isClosed()) return;
+    const affected = target ?? (kind === 'Action' && isLocator ? receiver : undefined);
+    // Leave time for the caller to return or rethrow before the test deadline.
+    const started = testStarts.get(info);
+    if (started === undefined) return;
+    const budget = info.timeout ? Math.min(5000, started + info.timeout - performance.now() - 250) : 5000;
+    if (budget <= 0) return;
+    const deadline = performance.now() + budget;
+    const capture = async () => {
+      const fullPage = settings.area === 'full-page';
+      const highlight = failed && settings.annotated && affected;
+      const before = highlight ? await visibleTargets(highlight, fullPage, collection) : undefined;
+      const remaining = Math.ceil(deadline - performance.now());
+      if (remaining <= 0) return;
+      let bytes = await page.screenshot({fullPage, scale: 'css', timeout: remaining});
+      if (performance.now() >= deadline) return;
+      if (failed && settings.annotated) {
+        const after = before?.boxes.length && highlight ? await visibleTargets(highlight, fullPage, collection) : undefined;
+        if (performance.now() >= deadline) return;
+        const stable = after && JSON.stringify(before) === JSON.stringify(after) ? after : undefined;
+        const label = kind === 'Action' ? 'Action failed' : 'Check failed';
+        let detail = '';
+        if (!stable?.boxes.length) detail = affected ? 'Target could not be reliably highlighted. ' : 'No specific element to highlight. ';
+        else if (stable.visible > 10) detail = 'Showing 10 of ' + stable.visible + ' visible matches. ';
+        const caption = label + ' · ' + detail + title;
+        try { bytes = annotateScreenshot(bytes, caption, info.config.configFile, stable?.boxes, label); }
+        catch { /* Attach the original PNG. */ }
+      }
+      if (performance.now() < deadline)
+        await info.attach(kind + (failed ? ' failed' : ' passed') + ' — ' + title, {body: bytes, contentType: 'image/png'});
+    };
+    await Promise.race([
+      capture(),
+      new Promise<void>(done => { timer = setTimeout(done, budget); }),
+    ]);
+  } catch { /* Evidence is best effort, including after a page closes. */ }
+  finally { clearTimeout(timer); }
+}

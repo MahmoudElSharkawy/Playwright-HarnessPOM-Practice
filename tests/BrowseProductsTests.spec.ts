@@ -8,6 +8,7 @@ import { ProductNavigationPage } from '../src/pages/ProductNavigationPage';
 import { CategoryProductsPage } from '../src/pages/CategoryProductsPage';
 import { BrandProductsPage } from '../src/pages/BrandProductsPage';
 import { blockThirdPartyAdvertising } from '../src/utils/NetworkControls';
+import { startUiScreenshotTiming } from '../src/utils/UiScreenshot';
 
 let testData: typeof import('../resources/testData/BrowseProductsTestJsonFile.json');
 let apisProducts: ApisProducts;
@@ -15,6 +16,8 @@ let productsPage: ProductsPage;
 let productNavigationPage: ProductNavigationPage;
 let categoryProductsPage: CategoryProductsPage;
 let brandProductsPage: BrandProductsPage;
+
+test.beforeEach('Track UI screenshot budget', startUiScreenshotTiming);
 
 test.describe('Story 88 — Browse Products by Category and Brand', () => {
   test('TC154: Validate main categories (Women, Men, Kids) and sub-categories are displayed in product navigation', async () => {

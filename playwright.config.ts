@@ -2,7 +2,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import * as path from 'path';
 import * as dotenv from 'dotenv';
-import { allureConfig, allureEnvironmentInfo } from './src/config/reporting';
+import { allureConfig, allureEnvironmentInfo, resolveScreenshots } from './src/config/reporting';
 import { TEST_DEFAULT_MS, EXPECT_DEFAULT_MS, ACTION_DEFAULT_MS, NAVIGATION_DEFAULT_MS } from './src/config/timeouts';
 /**
  * Read environment variables (secrets like DB credentials) from the gitignored
@@ -10,12 +10,14 @@ import { TEST_DEFAULT_MS, EXPECT_DEFAULT_MS, ACTION_DEFAULT_MS, NAVIGATION_DEFAU
  * https://github.com/motdotla/dotenv
  */
 dotenv.config({ path: path.resolve(__dirname, '.env') });
+const screenshots = resolveScreenshots();
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './tests',
+  metadata: { screenshots },
   /* Default testMatch already recurses into subfolders — a one-folder-deep spec
    * layout (tests/<Suite Folder>/<Feature>Tests.spec.ts, design-conventions.md
    * spec-folder ruling) needs no extra config. */
@@ -71,7 +73,7 @@ export default defineConfig({
     headless: true,
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined },
     // viewport: { width: 1920, height: 1080 },
-    screenshot: 'only-on-failure',
+    screenshot: { mode: 'only-on-failure', fullPage: screenshots.area === 'full-page' },
     video: 'retain-on-failure'
   },
 

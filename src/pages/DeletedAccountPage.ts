@@ -1,11 +1,14 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
+import { UiActions } from '../utils/UiActions';
 import { applications } from '../config/applications';
 import { expectToHaveText, expectToHaveURL, expectToBeVisible, expectToBeHidden } from '../utils/Expects';
 
 export class DeletedAccountPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/delete_account`;
+  private readonly ui = new UiActions();
+
   // Locators
   private readonly deleted_header: Locator;
   private readonly continue_link: Locator;
@@ -18,7 +21,7 @@ export class DeletedAccountPage {
 
   ///// Actions
   async continueToApplication(): Promise<void> {
-    await step('Continue from Account Deleted', async () => this.continue_link.click());
+    await step('Continue from Account Deleted', async () => this.ui.click(this.continue_link));
   }
 
   ///// Validations

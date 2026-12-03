@@ -4,7 +4,7 @@
     ".harness/integrations.json"
   ],
   "body_path": "memory/gotchas/ado-bug-metadata-hierarchy-and-tag-permission.md",
-  "content_hash": "sha256:1ef7564d4889cb6f009d98b79f37dce4a21c8be2fdd357e80f1a5a2d4ec0c017",
+  "content_hash": "sha256:35c288729072404774f9ee8dc1b7251cb6e67a874a3e96e34a1739807d2dc9ec",
   "created_at": "2026-11-01T11:45:51+02:00",
   "evidence": [],
   "id": "gotcha.ado-bug-metadata-hierarchy-and-tag-permission",
@@ -20,5 +20,5 @@
   ],
   "title": "ADO Bug preview blocks on hierarchy metadata and tag permissions",
   "type": "gotcha",
-  "updated_at": "2026-11-01T11:45:51+02:00"
+  "updated_at": "2026-12-03T11:25:37+02:00"
 }
