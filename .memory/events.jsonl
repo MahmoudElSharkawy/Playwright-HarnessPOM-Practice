@@ -3,3 +3,7 @@
 {"actor":"agent","event":"memory.created","id":"gotcha.ado-case-creation-required-identifiers","timestamp":"2026-10-30T19:15:28+02:00"}
 {"actor":"agent","event":"memory.updated","id":"gotcha.ado-case-creation-required-identifiers","timestamp":"2026-10-30T19:15:58+02:00"}
 {"actor":"agent","event":"memory.created","id":"gotcha.ado-bug-metadata-hierarchy-and-tag-permission","timestamp":"2026-11-01T11:45:51+02:00"}
+{"actor":"agent","event":"memory.updated","id":"gotcha.ado-bug-metadata-hierarchy-and-tag-permission","timestamp":"2026-12-03T11:25:37+02:00"}
+{"actor":"agent","event":"memory.updated","id":"gotcha.ado-case-creation-required-identifiers","timestamp":"2026-12-03T11:25:37+02:00"}
+{"actor":"agent","event":"memory.created","id":"decision.allure-ui-evidence-defaults","timestamp":"2026-12-03T11:44:24+02:00"}
+{"actor":"agent","event":"memory.updated","id":"decision.allure-ui-evidence-defaults","timestamp":"2026-12-03T11:55:37+02:00"}

@@ -10,6 +10,7 @@ import { CartPage } from '../src/pages/CartPage';
 import { CheckoutPage } from '../src/pages/CheckoutPage';
 import { PaymentPage } from '../src/pages/PaymentPage';
 import { blockThirdPartyAdvertising } from '../src/utils/NetworkControls';
+import { startUiScreenshotTiming } from '../src/utils/UiScreenshot';
 
 let testData: typeof import('../resources/testData/CheckoutTestJsonFile.json');
 let apisCustomers: ApisCustomers | undefined;
@@ -24,6 +25,8 @@ const timestamp = new Date().toISOString().replace(/[-T:.Z]/g, '') + '-' + rando
 
 // Disposable account passwords are entered through the UI; omit protocol traces.
 test.use({ trace: 'off' });
+
+test.beforeEach('Track UI screenshot budget', startUiScreenshotTiming);
 
 test.describe("Story 91 — Proceed to Checkout and Review Delivery, Billing and Order Details", () => {
   // Account provisioning and the multi-page checkout journey exceed the default minute.

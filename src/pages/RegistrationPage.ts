@@ -1,5 +1,6 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
+import { UiActions } from '../utils/UiActions';
 import { applications } from '../config/applications';
 import {
   expectToHaveText,
@@ -20,6 +21,8 @@ import type { CustomerProfile } from '../apis/ApisCustomers';
 export class RegistrationPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/signup`;
+  private readonly ui = new UiActions();
+
   // Locators
   private readonly account_header: Locator;
   private readonly title_radio: Locator;
@@ -82,32 +85,32 @@ export class RegistrationPage {
   ///// Actions
   async completeDetails(profile: CustomerProfile, password: string): Promise<void> {
     await step(`Complete account and address details for ${profile.name}`, async () => {
-      await this.selectedTitle_radio(profile.title).check();
-      await this.day_dropdown.selectOption(profile.birthDay);
-      await this.month_dropdown.selectOption(profile.birthMonth);
-      await this.year_dropdown.selectOption(profile.birthYear);
-      await this.password_input.fill(password);
-      await this.firstName_input.fill(profile.firstName);
-      await this.lastName_input.fill(profile.lastName);
-      await this.company_input.fill(profile.company);
-      await this.address_input.fill(profile.address);
-      await this.country_dropdown.selectOption(profile.country);
-      await this.state_input.fill(profile.state);
-      await this.city_input.fill(profile.city);
-      await this.zip_input.fill(profile.zip);
-      await this.mobile_input.fill(profile.mobile);
+      await this.ui.check(this.selectedTitle_radio(profile.title));
+      await this.ui.selectOption(this.day_dropdown, profile.birthDay);
+      await this.ui.selectOption(this.month_dropdown, profile.birthMonth);
+      await this.ui.selectOption(this.year_dropdown, profile.birthYear);
+      await this.ui.fill(this.password_input, password);
+      await this.ui.fill(this.firstName_input, profile.firstName);
+      await this.ui.fill(this.lastName_input, profile.lastName);
+      await this.ui.fill(this.company_input, profile.company);
+      await this.ui.fill(this.address_input, profile.address);
+      await this.ui.selectOption(this.country_dropdown, profile.country);
+      await this.ui.fill(this.state_input, profile.state);
+      await this.ui.fill(this.city_input, profile.city);
+      await this.ui.fill(this.zip_input, profile.zip);
+      await this.ui.fill(this.mobile_input, profile.mobile);
     });
   }
 
   async selectBothPreferences(): Promise<void> {
     await step('Select newsletter and partner offers', async () => {
-      await this.newsletter_checkbox.check();
-      await this.offers_checkbox.check();
+      await this.ui.check(this.newsletter_checkbox);
+      await this.ui.check(this.offers_checkbox);
     });
   }
 
   async submitRegistration(): Promise<void> {
-    await step('Submit Create Account', async () => this.createAccount_button.click());
+    await step('Submit Create Account', async () => this.ui.click(this.createAccount_button));
   }
 
   async completeDetailsWithKeyboard(profile: CustomerProfile, password: string): Promise<boolean[]> {
@@ -144,7 +147,7 @@ export class RegistrationPage {
   async submitRegistrationWithKeyboard(): Promise<void> {
     await step('Reach Create Account by Tab and activate it with Enter', async () => {
       await focusByTab(this.page, this.createAccount_button);
-      await this.createAccount_button.press('Enter');
+      await this.ui.press(this.createAccount_button, 'Enter');
     });
   }
 

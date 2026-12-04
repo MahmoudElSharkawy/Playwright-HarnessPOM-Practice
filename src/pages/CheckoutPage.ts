@@ -1,12 +1,13 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import { expectToHaveText, expectToHaveURL, expectToBeVisible, expectToBeEnabled, expectToHaveValue } from '../utils/Expects';
 
 export class CheckoutPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/checkout`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly address_header: Locator;
   private readonly order_header: Locator;
@@ -35,15 +36,15 @@ export class CheckoutPage {
 
   ///// Actions
   async navigate(): Promise<void> {
-    await step('Navigate to Checkout with the authenticated cart', async () => gotoInteractive(this.page, this.url));
+    await step('Navigate to Checkout with the authenticated cart', async () => this.ui.gotoInteractive(this.page, this.url));
   }
 
   async enterOrderComment(comment: string): Promise<void> {
-    await step(`Enter the order comment: ${comment}`, async () => this.orderComment_input.fill(comment));
+    await step(`Enter the order comment: ${comment}`, async () => this.ui.fill(this.orderComment_input, comment));
   }
 
   async placeOrder(): Promise<void> {
-    await step('Select Place Order', async () => this.placeOrder_link.click());
+    await step('Select Place Order', async () => this.ui.click(this.placeOrder_link));
   }
 
   ///// Validations

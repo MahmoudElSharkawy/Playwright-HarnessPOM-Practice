@@ -37,16 +37,22 @@ The suites cover registration, login/logout, product search, category/brand brow
 
 ## Environment flags
 
-Consumed by the `utils/` facades and the root lifecycle scripts
-(`global-setup.ts` / `src/utils/AllureReport.ts`):
+Playwright config, the utility facades, and the reporting lifecycle use these flags.
 
 | Flag | Consumed by | Default | Effect |
 |---|---|---|---|
 | `AUTO_ALLURE_OPEN` | `src/utils/AllureReport.ts` | on (opt-out) | Set to `false` to skip auto-opening the generated Allure report after the run. |
 | `HARNESS_ALLURE_HISTORY` | `src/utils/AllureReport.ts` and scoped harness commands | `reports/allure-history` | Select an older-HTML archive root under `reports/`, separate from current reports and raw results. |
 | `ALLURE_ATTACH_VIDEO` | `src/utils/AllureReport.ts` | off (opt-in) | Set to `true` to include videos in Allure. Explicit reporter `attachVideo` overrides this flag; Playwright recording is independent. |
+| `SCREENSHOT_MODE` | `playwright.config.ts` and UI utilities | `only-on-failure` | Use `on-expect` to include passing browser assertions or `always-on` to also include successful UI actions. |
+| `SCREENSHOT_AREA` | `playwright.config.ts` and UI utilities | `viewport` | Use `full-page` for full-page screenshots. |
+| `SCREENSHOT_ANNOTATED` | UI screenshot utilities | `true` | Set to `false` for plain images. |
+| `UI_CONSOLE_LOGS` | `src/utils/UiActions.ts` | off (opt-in) | Set to `true` to log successful UI actions. |
+| `EXPECT_CONSOLE_LOGS` | `src/utils/Expects.ts` | off (opt-in) | Set to `true` to log passing assertions. |
 | `API_CONSOLE_LOGS` | `utils/ApiActions.ts` | off (opt-in) | Set to `true` to mirror every API request/response to the console (report attachments are always written). |
-| `DB_CONSOLE_LOGS` | `utils/DBActions.ts` | off (opt-in) | Set to `true` to mirror every SQL query/result to the console (report attachments are always written). |
+| `DB_CONSOLE_LOGS` | `utils/DbActions.ts` | off (opt-in) | Set to `true` to mirror every SQL query/result to the console (report attachments are always written). |
+
+Inline screenshots use the shared `startUiScreenshotTiming` hook at the start of each spec's `beforeEach` lifecycle. Allure adds captions to its own copies of native failure images.
 
 PowerShell sets these as `$env:AUTO_ALLURE_OPEN='false'`; bash inline as
 `AUTO_ALLURE_OPEN=false npx playwright test`.

@@ -1,12 +1,13 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import { expectToHaveText, expectToHaveURL, expectToBeVisible } from '../utils/Expects';
 
 export class PaymentPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/payment`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly payment_header: Locator;
 
@@ -17,7 +18,7 @@ export class PaymentPage {
 
   ///// Actions
   async navigate(): Promise<void> {
-    await step('Navigate to Payment with the authenticated checkout cart', async () => gotoInteractive(this.page, this.url));
+    await step('Navigate to Payment with the authenticated checkout cart', async () => this.ui.gotoInteractive(this.page, this.url));
   }
 
   ///// Validations

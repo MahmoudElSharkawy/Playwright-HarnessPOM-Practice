@@ -1,7 +1,7 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive, readAttributeValues, scrollViewport } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import {
   expectToBeVisible, expectToBeEnabled, expectToHaveURL, expectToHaveText,
   expectToHaveValue, expectToHaveAttribute, expectNotToHaveCount, expectToHaveMatchingCount,
@@ -14,6 +14,7 @@ import {
 export class ProductsPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/products`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly search_input: Locator;
   private readonly search_button: Locator;
@@ -49,7 +50,7 @@ export class ProductsPage {
 
   ///// Actions
   async navigate(): Promise<void> {
-    await step('Navigate to Products', async () => gotoInteractive(this.page, this.url));
+    await step('Navigate to Products', async () => this.ui.gotoInteractive(this.page, this.url));
   }
 
   async searchProducts(term: string): Promise<void> {
@@ -60,11 +61,11 @@ export class ProductsPage {
   }
 
   async enterSearchTerm(term: string): Promise<void> {
-    await step(`Enter the product search term ${term}`, async () => this.search_input.fill(term));
+    await step(`Enter the product search term ${term}`, async () => this.ui.fill(this.search_input, term));
   }
 
   async submitSearch(): Promise<void> {
-    await step('Submit the product search', async () => this.search_button.click());
+    await step('Submit the product search', async () => this.ui.click(this.search_button));
   }
 
   async navigateOnMobile(viewport: { width: number; height: number }): Promise<void> {
@@ -76,7 +77,7 @@ export class ProductsPage {
 
   async getCatalogProductDestinations(): Promise<(string | null)[]> {
     return step('Read every initial product destination for the empty-search comparison', async () =>
-      readAttributeValues(this.productDetails_link, 'href'),
+      this.ui.readAttributeValues(this.productDetails_link, 'href'),
     );
   }
 
@@ -96,15 +97,15 @@ export class ProductsPage {
   }
 
   async scrollResults(distance: number): Promise<number> {
-    return step(`Scroll through product results by ${distance} pixels`, async () => scrollViewport(this.page, distance));
+    return step(`Scroll through product results by ${distance} pixels`, async () => this.ui.scrollViewport(this.page, distance));
   }
 
   async addProductToCart(productName: string): Promise<void> {
     await step(`Add ${productName} to the cart`, async () => {
       // Search navigation renders cards before the cart click handlers are attached.
       await this.page.waitForLoadState('load');
-      await this.addToCart_button(productName).click();
-      await this.continueShopping_button.click();
+      await this.ui.click(this.addToCart_button(productName));
+      await this.ui.click(this.continueShopping_button);
     });
   }
   ///// Validations

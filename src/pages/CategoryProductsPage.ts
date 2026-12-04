@@ -1,12 +1,13 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import { expectToHaveText, expectToHaveAttributeSet } from '../utils/Expects';
 
 export class CategoryProductsPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/category_products`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly categoryProducts_header: Locator;
   private readonly productDetails_link: Locator;
@@ -19,7 +20,7 @@ export class CategoryProductsPage {
 
   ///// Actions
   async navigate(categoryId: number): Promise<void> {
-    await step(`Navigate to the category ${categoryId} products`, async () => gotoInteractive(this.page, `${this.url}/${categoryId}`));
+    await step(`Navigate to the category ${categoryId} products`, async () => this.ui.gotoInteractive(this.page, `${this.url}/${categoryId}`));
   }
 
   ///// Validations

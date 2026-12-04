@@ -1,5 +1,6 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
+import { UiActions } from '../utils/UiActions';
 import { applications } from '../config/applications';
 import {
   expectToHaveText,
@@ -12,6 +13,8 @@ import {
 export class CreatedAccountPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/account_created`;
+  private readonly ui = new UiActions();
+
   // Locators
   private readonly created_header: Locator;
   private readonly continue_link: Locator;
@@ -24,7 +27,7 @@ export class CreatedAccountPage {
 
   ///// Actions
   async continueToApplication(): Promise<void> {
-    await step('Continue from Account Created', async () => this.continue_link.click());
+    await step('Continue from Account Created', async () => this.ui.click(this.continue_link));
   }
 
   async reachMobileConfirmation(): Promise<void> {

@@ -27,5 +27,5 @@ If memory conflicts with current code or the user, trust the code and the user �
 ## Product map (generated — do not edit; refresh with memory save or memory sync)
 Harness Test — No product description yet — set it with `memory save` (kind: "project").
 
-**Recent decisions:** story-86-quality-expectations — Story 86 quality expectations
+**Recent decisions:** allure-ui-evidence-defaults — Failure-only screenshots in Allure · story-86-quality-expectations — Story 86 quality expectations
 <!-- memory:map:end -->

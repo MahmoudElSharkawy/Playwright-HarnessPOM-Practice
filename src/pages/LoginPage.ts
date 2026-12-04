@@ -1,7 +1,7 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import { focusByTab, tabSequence } from '../utils/KeyboardActions';
 import {
   expectToBeVisible,
@@ -17,6 +17,7 @@ import {
 export class LoginPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/login`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly login_header: Locator;
   private readonly signup_header: Locator;
@@ -51,7 +52,7 @@ export class LoginPage {
 
   ///// Actions
   async navigate(): Promise<void> {
-    await step('Navigate to Signup / Login', async () => gotoInteractive(this.page, this.url));
+    await step('Navigate to Signup / Login', async () => this.ui.gotoInteractive(this.page, this.url));
   }
 
   async useSmallViewport(viewport: { width: number; height: number }): Promise<void> {
@@ -62,35 +63,35 @@ export class LoginPage {
 
   async enterCredentials(email: string, password: string): Promise<void> {
     await step('Enter the case’s email and protected password', async () => {
-      await this.email_input.fill(email);
-      await this.password_input.fill(password);
+      await this.ui.fill(this.email_input, email);
+      await this.ui.fill(this.password_input, password);
     });
   }
 
   async submitLogin(): Promise<void> {
-    await step('Submit Login', async () => this.login_button.click());
+    await step('Submit Login', async () => this.ui.click(this.login_button));
   }
 
   async login(email: string, password: string): Promise<void> {
     await step('Log in with the case’s credentials', async () => {
-      await this.email_input.fill(email);
-      await this.password_input.fill(password);
-      await this.login_button.click();
+      await this.ui.fill(this.email_input, email);
+      await this.ui.fill(this.password_input, password);
+      await this.ui.click(this.login_button);
     });
   }
 
   async correctPassword(password: string): Promise<void> {
     await step('Replace the incorrect password and submit Login', async () => {
-      await this.password_input.fill(password);
-      await this.login_button.click();
+      await this.ui.fill(this.password_input, password);
+      await this.ui.click(this.login_button);
     });
   }
 
   async startSignup(name: string, email: string): Promise<void> {
     await step(`Start registration for ${name}`, async () => {
-      await this.signupName_input.fill(name);
-      await this.signupEmail_input.fill(email);
-      await this.signup_button.click();
+      await this.ui.fill(this.signupName_input, name);
+      await this.ui.fill(this.signupEmail_input, email);
+      await this.ui.click(this.signup_button);
     });
   }
 
@@ -103,11 +104,11 @@ export class LoginPage {
   async loginWithKeyboard(email: string, password: string): Promise<void> {
     await step('Enter credentials and activate Login with the keyboard', async () => {
       await focusByTab(this.page, this.email_input);
-      await this.email_input.pressSequentially(email);
+      await this.ui.pressSequentially(this.email_input, email);
       await this.page.keyboard.press('Tab');
-      await this.password_input.pressSequentially(password);
+      await this.ui.pressSequentially(this.password_input, password);
       await this.page.keyboard.press('Tab');
-      await this.login_button.press('Enter');
+      await this.ui.press(this.login_button, 'Enter');
     });
   }
 
@@ -128,11 +129,11 @@ export class LoginPage {
   async startSignupWithKeyboard(name: string, email: string): Promise<void> {
     await step(`Start registration for ${name} with keyboard input`, async () => {
       await focusByTab(this.page, this.signupName_input);
-      await this.signupName_input.pressSequentially(name);
+      await this.ui.pressSequentially(this.signupName_input, name);
       await this.page.keyboard.press('Tab');
-      await this.signupEmail_input.pressSequentially(email);
+      await this.ui.pressSequentially(this.signupEmail_input, email);
       await this.page.keyboard.press('Tab');
-      await this.signup_button.press('Enter');
+      await this.ui.press(this.signup_button, 'Enter');
     });
   }
 

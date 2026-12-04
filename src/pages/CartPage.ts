@@ -1,12 +1,13 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
-import { gotoInteractive } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import { expectToHaveText, expectToContainText, expectToBeVisible, expectToBeHidden, expectToHaveURL, expectToHaveCount } from '../utils/Expects';
 
 export class CartPage {
   readonly page: Page;
   readonly url = `${applications.app.url}/view_cart`;
+  private readonly ui = new UiActions();
   // Locators
   private readonly productNames_link: Locator;
   private readonly emptyCart_msg: Locator;
@@ -36,15 +37,15 @@ export class CartPage {
 
   ///// Actions
   async navigate(): Promise<void> {
-    await step('Navigate to the Shopping Cart', async () => gotoInteractive(this.page, this.url));
+    await step('Navigate to the Shopping Cart', async () => this.ui.gotoInteractive(this.page, this.url));
   }
 
   async proceedToCheckout(): Promise<void> {
-    await step('Proceed To Checkout', async () => this.checkout_button.click());
+    await step('Proceed To Checkout', async () => this.ui.click(this.checkout_button));
   }
 
   async followRegisterLogin(): Promise<void> {
-    await step('Follow the checkout Register / Login path', async () => this.registerLogin_link.click());
+    await step('Follow the checkout Register / Login path', async () => this.ui.click(this.registerLogin_link));
   }
 
   ///// Validations

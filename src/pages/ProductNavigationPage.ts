@@ -1,7 +1,7 @@
 import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { focusByTab, tabSequence } from '../utils/KeyboardActions';
-import { clickUntilRevealed } from '../utils/UiControls';
+import { UiActions } from '../utils/UiActions';
 import {
   expectToBeVisible, expectToHaveText, expectToHaveAttributeSet,
   expectAllToBeVisibleAndEnabled, expectToEqual,
@@ -11,6 +11,7 @@ import {
 // brand pages and have no direct entry of their own (page-classes practice 3 exception).
 export class ProductNavigationPage {
   readonly page: Page;
+  private readonly ui = new UiActions();
   // Locators
   private readonly category_header: Locator;
   private readonly brands_header: Locator;
@@ -48,19 +49,19 @@ export class ProductNavigationPage {
 
   async expandCategory(category: string): Promise<void> {
     await step(`Expand the ${category} category`, async () =>
-      clickUntilRevealed(this.mainCategory_link(category), this.subCategories_list(category)),
+      this.ui.clickUntilRevealed(this.mainCategory_link(category), this.subCategories_list(category)),
     );
   }
 
   async selectSubCategory(category: string, subCategory: string): Promise<void> {
     await step(`Select the ${subCategory} sub-category under ${category}`, async () => {
       await this.expandCategory(category);
-      await this.subCategory_link(category, subCategory).click();
+      await this.ui.click(this.subCategory_link(category, subCategory));
     });
   }
 
   async selectBrand(brand: string): Promise<void> {
-    await step(`Select the ${brand} brand`, async () => this.brand_link(brand).click());
+    await step(`Select the ${brand} brand`, async () => this.ui.click(this.brand_link(brand)));
   }
 
   async inspectCategoryKeyboardOrder(categories: string[]): Promise<boolean[]> {
@@ -72,7 +73,7 @@ export class ProductNavigationPage {
   async expandCategoryWithKeyboard(category: string): Promise<void> {
     await step(`Reach and expand the ${category} category with the keyboard`, async () => {
       await focusByTab(this.page, this.mainCategory_link(category));
-      await this.mainCategory_link(category).press('Enter');
+      await this.ui.press(this.mainCategory_link(category), 'Enter');
     });
   }
 
@@ -85,7 +86,7 @@ export class ProductNavigationPage {
   async selectSubCategoryWithKeyboard(category: string, subCategory: string): Promise<void> {
     await step(`Activate the ${subCategory} sub-category under ${category} with the keyboard`, async () => {
       await focusByTab(this.page, this.subCategory_link(category, subCategory));
-      await this.subCategory_link(category, subCategory).press('Enter');
+      await this.ui.press(this.subCategory_link(category, subCategory), 'Enter');
     });
   }
 
@@ -98,7 +99,7 @@ export class ProductNavigationPage {
   async selectBrandWithKeyboard(brand: string): Promise<void> {
     await step(`Activate the ${brand} brand with the keyboard`, async () => {
       await focusByTab(this.page, this.brand_link(brand));
-      await this.brand_link(brand).press('Enter');
+      await this.ui.press(this.brand_link(brand), 'Enter');
     });
   }
 
