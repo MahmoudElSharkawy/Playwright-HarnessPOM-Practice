@@ -2,7 +2,8 @@ import { type Page, type Locator } from '@playwright/test';
 import { step } from 'allure-js-commons';
 import { applications } from '../config/applications';
 import { UiActions } from '../utils/UiActions';
-import { expectToHaveText, expectToContainText, expectToBeVisible, expectToBeHidden, expectToHaveURL, expectToHaveCount } from '../utils/Expects';
+import { type CatalogProduct } from './ProductsPage';
+import { expectToHaveText, expectToContainText, expectToBeVisible, expectToBeHidden, expectToHaveURL, expectToHaveCount, expectToHaveAttribute } from '../utils/Expects';
 
 export class CartPage {
   readonly page: Page;
@@ -10,6 +11,7 @@ export class CartPage {
   private readonly ui = new UiActions();
   // Locators
   private readonly productNames_link: Locator;
+  private readonly cartItems_row: Locator;
   private readonly emptyCart_msg: Locator;
   private readonly checkout_button: Locator;
   private readonly registerLogin_link: Locator;
@@ -20,6 +22,7 @@ export class CartPage {
       .getByRole('row')
       .getByRole('link')
       .filter({ hasText: /[A-Za-z]/ });
+    this.cartItems_row = page.locator('#cart_info_table tbody tr');
     this.emptyCart_msg = page.locator('#empty_cart');
     this.checkout_button = page.getByText('Proceed To Checkout', { exact: true });
     this.registerLogin_link = page.getByRole('link', { name: 'Register / Login', exact: true });
@@ -33,6 +36,16 @@ export class CartPage {
 
   private productQuantity_cell(productName: string): Locator {
     return this.product_row(productName).locator('.cart_quantity');
+  }
+
+  private ownedProduct_link(product: CatalogProduct): Locator {
+    return this.page.getByRole('link', { name: product.name, exact: true }).and(
+      this.page.locator('a[href=' + JSON.stringify(product.destination) + ']'),
+    );
+  }
+
+  private ownedProduct_row(product: CatalogProduct): Locator {
+    return this.cartItems_row.filter({ has: this.ownedProduct_link(product) });
   }
 
   ///// Actions
@@ -49,6 +62,25 @@ export class CartPage {
   }
 
   ///// Validations
+  async verifyGuestCartEmpty(): Promise<void> {
+    await step('Verify there are no items in the guest cart', async () => {
+      await expectToHaveURL(this.page, this.url);
+      await expectToBeVisible('the empty guest cart message', this.emptyCart_msg);
+      await expectToHaveCount('the guest cart product rows', this.cartItems_row, 0, 'row');
+    });
+  }
+
+  async verifyOnlyProduct(product: CatalogProduct, quantity: string): Promise<void> {
+    await step('Verify the guest cart has only ' + product.name + ' at quantity ' + quantity, async () => {
+      await expectToHaveURL(this.page, this.url);
+      await expectToHaveCount('the guest cart product rows', this.cartItems_row, 1, 'row');
+      const item = this.ownedProduct_row(product).locator(this.ownedProduct_link(product));
+      await expectToHaveText('the cart product name', item, product.name);
+      await expectToHaveAttribute('the cart product destination', item, 'href', product.destination);
+      await this.verifyProductQuantity(product.name, quantity);
+    });
+  }
+
   async verifyCartEmpty(expectedMessage: string): Promise<void> {
     await step(`Verify the cart is empty: ${expectedMessage}`, async () => {
       await expectToHaveURL(this.page, this.url);

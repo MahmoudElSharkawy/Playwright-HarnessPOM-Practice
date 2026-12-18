@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "id": "ado-story-86",
+  "title": "Browse the Product Catalog and View Product Details",
+  "scenarios": [
+    {
+      "id": "tc-183",
+      "title": "Open the ALL PRODUCTS catalog",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "183"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: A shopper has a fresh browser session for the configured qa application (app). Login is not required. The catalog contains products. This case is read-only and creates no application test data.\nTest data: The configured qa app home page and its Products navigation; the current unfiltered catalog. No fixed product count is specified by story 86.",
+          "expected": [
+            "A fresh shopper session is available at the configured qa app, login is unnecessary, and the catalog contains products; no application data has been created for this read-only case."
+          ]
+        },
+        {
+          "action": "Open the configured qa app home page.",
+          "expected": [
+            "The shopper can access the application's Products navigation without logging in."
+          ]
+        },
+        {
+          "action": "Select Products to open the unfiltered catalog.",
+          "expected": [
+            "The Products page displays the ALL PRODUCTS catalog heading and a visible product list containing product entries."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-184",
+      "title": "Open the matching details page from every catalog product",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "184"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: A shopper has a fresh browser session for the configured qa application (app). Login is not required. The catalog contains products and remains stable while its products are enumerated. This case is read-only and creates no application test data.\nTest data: Every distinct product in the unfiltered ALL PRODUCTS catalog at the start of this case. Record each product's displayed name and product-specific View Product destination during step 1. Use this case-owned enumeration, not a hardcoded product count or a list retained from another case.",
+          "expected": [
+            "A fresh shopper session and a stable populated qa catalog are available without login; the product enumeration will be captured independently during this case."
+          ]
+        },
+        {
+          "action": "Open Products and enumerate every distinct product in the unfiltered ALL PRODUCTS list, recording its displayed name and product-specific View Product destination.",
+          "expected": [
+            "Every catalog product provides a View Product action associated with that product; the enumeration identifies every listed product to be checked."
+          ]
+        },
+        {
+          "action": "For the first recorded product, select its View Product action.",
+          "expected": [
+            "A product details page opens for the selected product. Its product identity corresponds to the selected product-specific destination, and its displayed product name matches the recorded catalog name."
+          ]
+        },
+        {
+          "action": "Return to the unfiltered Products catalog and repeat step 2 separately for every remaining product in this case's enumeration.",
+          "expected": [
+            "Every enumerated product opens its own corresponding product details page with the matching recorded product name; no action leaves the shopper on the catalog or opens another product's details."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-185",
+      "title": "Inspect product information and purchase controls for every catalog product",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "185"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: A shopper has a fresh browser session for the configured qa application (app). Login is not required. The catalog contains products and remains stable while its products are enumerated. This case is read-only: do not activate Add to cart, and no application test-data cleanup is required.\nTest data: Every distinct product in the current unfiltered ALL PRODUCTS catalog, enumerated independently for this case. Record each product's displayed name and product-specific View Product destination. Required detail fields: product name, category, price, availability, condition and brand. Required controls: quantity input and Add to cart action. No quantity limits, default value, exact catalog field values or cart outcomes are specified by story 86.",
+          "expected": [
+            "A fresh shopper session and a stable populated qa catalog are available without login; this case will enumerate its own products and inspect them without adding anything to the cart."
+          ]
+        },
+        {
+          "action": "Open Products, enumerate every distinct catalog product for this case, then select View Product for the first product, retaining its catalog name and product-specific destination.",
+          "expected": [
+            "The selected product's details page is open and identifies that product."
+          ]
+        },
+        {
+          "action": "Inspect the product name, category, price, availability, condition and brand on the selected product's details page.",
+          "expected": [
+            "All six fields display populated values for the selected product: product name, category, price, availability, condition and brand. The displayed product name matches that product's recorded catalog name; field labels alone do not satisfy this check."
+          ]
+        },
+        {
+          "action": "Inspect the purchase controls on the same product details page without activating Add to cart.",
+          "expected": [
+            "The selected product's details page provides a visible quantity input and an Add to cart action."
+          ]
+        },
+        {
+          "action": "For each remaining product in this case's original enumeration, return to the unfiltered Products catalog, select that product's View Product action and repeat the inspections in steps 2-3.",
+          "expected": [
+            "For every enumerated product, its own details page displays populated product name, category, price, availability, condition and brand values, with its product name matching the recorded catalog name, and provides a quantity input and an Add to cart action."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-186",
+      "title": "Use catalog and product-detail controls with the keyboard",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "186"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: Fresh shopper session in qa app on Windows/Chromium, 1920x1080 CSS pixels, 100% zoom; no login required. The populated catalog remains stable during enumeration. Do not activate Add to cart; no application data cleanup is needed.\nTest data: Independently enumerate every distinct product in the current unfiltered catalog, recording its displayed name and product-specific View Product destination. Keys: Tab, Shift+Tab and Enter. Keyboard quantity entry: 2. Inspect accessible names using the browser accessibility inspector. This is the agreed keyboard/naming scope.",
+          "expected": [
+            "A fresh qa shopper session is available in Windows/Chromium at 1920x1080 and 100% zoom without login; a stable populated catalog and browser accessibility inspection are available."
+          ]
+        },
+        {
+          "action": "Open Products and record every distinct catalog product with its name and product-specific View Product destination.",
+          "expected": [
+            "The ALL PRODUCTS catalog is available and this case has its own product enumeration."
+          ]
+        },
+        {
+          "action": "Use Tab and Shift+Tab to traverse every catalog View Product action.",
+          "expected": [
+            "Every View Product action can be reached in both directions, focus remains visible, and no focus trap prevents leaving a control or continuing traversal."
+          ]
+        },
+        {
+          "action": "Inspect the accessible name of every View Product action.",
+          "expected": [
+            "Each action has a meaningful accessible name conveying its View Product purpose in the context of its associated product."
+          ]
+        },
+        {
+          "action": "Use the keyboard to focus the first enumerated product's View Product action and press Enter.",
+          "expected": [
+            "That product's own details page opens; its identity corresponds to the recorded destination and its name matches the recorded catalog name."
+          ]
+        },
+        {
+          "action": "On the details page, use Tab and Shift+Tab to reach the quantity input and Add to cart action, and inspect both accessible names.",
+          "expected": [
+            "Both controls are keyboard-reachable in both directions, retain visible focus without a focus trap, and have meaningful accessible names conveying their quantity-entry and Add to cart purposes."
+          ]
+        },
+        {
+          "action": "Focus the quantity input, clear it and enter 2 using only the keyboard; do not activate Add to cart.",
+          "expected": [
+            "The quantity input displays 2 after keyboard entry."
+          ]
+        },
+        {
+          "action": "Return to Products and repeat steps 4-6 for every remaining product in this case's original enumeration.",
+          "expected": [
+            "For every enumerated product, Enter opens its matching details; the quantity and Add to cart controls are keyboard-reachable, meaningfully named and visibly focused without traps, and the quantity input accepts keyboard entry of 2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-187",
+      "title": "Use catalog and product details at the agreed Chromium viewport sizes",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "187"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: qa app on Windows/Chromium at 100% zoom; no login required. Use a fresh isolated shopper session with an empty cart for each viewport. The catalog contains products. Remove the case-owned added item before ending each viewport variation.\nTest data: Viewport variations in CSS pixels: 390x844, 768x1024 and 1920x1080. Repeat all ordered steps independently for each viewport. Inspect all catalog cards, then use the first listed product and record its displayed name and product-specific identity. Quantity: 1. Required detail fields: name, category, price, availability, condition and brand. Chromium only.",
+          "expected": [
+            "Windows/Chromium can use each agreed viewport at 100% zoom in qa; each variation has its own fresh shopper session and empty cart, with products available to select."
+          ]
+        },
+        {
+          "action": "Start the viewport variation in a fresh isolated session, set its viewport and 100% zoom, confirm Cart is empty, then open Products.",
+          "expected": [
+            "The selected viewport and zoom are in effect, the cart is empty, and the unfiltered ALL PRODUCTS catalog is open."
+          ]
+        },
+        {
+          "action": "Inspect every catalog card and its View Product action, scrolling vertically where needed.",
+          "expected": [
+            "Catalog-card content remains readable without clipping or overlap; there is no horizontal page scrolling, and each View Product action remains reachable and usable."
+          ]
+        },
+        {
+          "action": "Record the first listed product's name and identity, select its View Product action, and inspect its six detail values.",
+          "expected": [
+            "The matching details page opens. Name, category, price, availability, condition and brand remain readable without clipping, overlap or horizontal page scrolling, using vertical scrolling where needed."
+          ]
+        },
+        {
+          "action": "Reach the quantity input and Add to cart action using vertical scrolling where necessary, and enter quantity 1.",
+          "expected": [
+            "Both purchase controls remain readable, unclipped, unobscured by overlap and reachable without horizontal page scrolling; quantity 1 can be entered."
+          ]
+        },
+        {
+          "action": "Activate Add to cart and open Cart to check the selected product.",
+          "expected": [
+            "At the configured viewport, Add to cart is usable: Cart contains exactly one item matching the selected product's recorded identity and name, with quantity 1."
+          ]
+        },
+        {
+          "action": "Remove only the case-owned added item and verify Cart before ending this viewport variation.",
+          "expected": [
+            "Cart is empty and the case-owned added item is absent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-188",
+      "title": "Add the selected product with each agreed valid quantity",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "188"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: qa app on Windows/Chromium at 1920x1080 CSS pixels and 100% zoom; no login required. Each quantity variation uses a fresh isolated shopper session and an empty cart. The catalog contains products. Remove the case-owned added item after each variation.\nTest data: Quantity variations: 1 and 2. Repeat all ordered steps independently for each value in a fresh session. Select the first product listed in that variation's unfiltered catalog and record its displayed name and product-specific identity. No upper-limit check is included.",
+          "expected": [
+            "Windows/Chromium at 1920x1080 and 100% zoom can access qa without login; each of quantities 1 and 2 will use a separate fresh session with an empty cart and an available catalog product."
+          ]
+        },
+        {
+          "action": "Start this quantity variation in a fresh isolated shopper session and open Cart.",
+          "expected": [
+            "Cart is empty before any product is added."
+          ]
+        },
+        {
+          "action": "Open Products, record the first listed product's name and identity, and select its View Product action.",
+          "expected": [
+            "The matching product details page is open and identifies the recorded product."
+          ]
+        },
+        {
+          "action": "Clear the quantity input and enter this variation's quantity, 1 or 2.",
+          "expected": [
+            "The quantity input displays exactly the entered variation value."
+          ]
+        },
+        {
+          "action": "Activate Add to cart, then open Cart and inspect its contents.",
+          "expected": [
+            "Cart contains exactly one item matching the selected product's recorded identity and name, with quantity exactly equal to the entered variation value; no other product has been added."
+          ]
+        },
+        {
+          "action": "Remove only the case-owned added item and verify Cart before ending this variation.",
+          "expected": [
+            "Cart is empty and the selected product is absent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tc-189",
+      "title": "Prevent cart additions for each agreed invalid quantity",
+      "externalReferences": [
+        {
+          "system": "ado",
+          "id": "189"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Preparation\nPrerequisites: qa app on Windows/Chromium at 1920x1080 CSS pixels and 100% zoom; no login required. Each input variation uses a fresh isolated shopper session and an empty cart. The catalog contains products. A successful negative path creates no cart data.\nTest data: Quantity variations: blank (empty input), 0, -1, 1.5 and the literal non-numeric text abc. Repeat all ordered steps independently for each value in a fresh session. Select the first product listed in that variation's unfiltered catalog and record its displayed name and identity. Validation must be visible; its wording is not prescribed.",
+          "expected": [
+            "Windows/Chromium at 1920x1080 and 100% zoom can access qa without login; each invalid-input variation will use a separate fresh session with an empty cart and an available catalog product."
+          ]
+        },
+        {
+          "action": "Start this input variation in a fresh isolated session, verify Cart is empty, then open the first catalog product's details while recording its name and identity.",
+          "expected": [
+            "Cart is empty and the recorded product's matching details page is ready for quantity entry."
+          ]
+        },
+        {
+          "action": "Clear the quantity input completely, then attempt to enter the exact variation value; for blank leave it empty, and for abc attempt to type that text without substituting a valid quantity if the input refuses it.",
+          "expected": [
+            "The invalid quantity entry has been attempted; the field contains that invalid value or rejects the non-numeric characters rather than a valid test value being substituted."
+          ]
+        },
+        {
+          "action": "Attempt Add to cart with the resulting invalid quantity state.",
+          "expected": [
+            "The addition is prevented and visible validation is shown; no particular validation wording is required."
+          ]
+        },
+        {
+          "action": "Open Cart and inspect its contents before any cleanup.",
+          "expected": [
+            "Cart remains empty: neither the selected product nor any other product was added by this invalid-input attempt."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,74 @@ export class UiActions {
     return locator.evaluateAll((elements, name) => elements.map(element => element.getAttribute(name)), attribute);
   }
 
+  /**
+   * Scroll vertically and inspect the actual controls and rendered text they contain.
+   * Returns the verdict for the caller's oracle; like readAttributeValues it is a read-only
+   * probe, so it bypasses perform and produces no per-element action log or screenshots.
+   */
+  async areReadableAfterScrolling(groups: readonly Locator[], inspectText = true): Promise<boolean> {
+    for (const group of groups) {
+      const targets = await group.all();
+      if (targets.length === 0) return false;
+      for (const target of targets) {
+        const readable = await target.evaluate((element, readText) => {
+          element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+
+          const fits = (rect: DOMRect, owner: Element, ancestor: Element | null): boolean => {
+            const verticallyOutside = rect.top < -1 || rect.bottom > innerHeight + 1;
+            const horizontallyOutside = rect.left < -1 || rect.right > innerWidth + 1;
+            if (rect.width === 0 || rect.height === 0 || verticallyOutside || horizontallyOutside) return false;
+
+            for (let parent = ancestor; parent && parent !== document.documentElement; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              const box = parent.getBoundingClientRect();
+              const left = box.left + parent.clientLeft;
+              const top = box.top + parent.clientTop;
+              if (style.overflowX !== 'visible' && (rect.left < left - 1 || rect.right > left + parent.clientWidth + 1)) return false;
+              if (style.overflowY !== 'visible' && (rect.top < top - 1 || rect.bottom > top + parent.clientHeight + 1)) return false;
+            }
+
+            return [0.15, 0.5, 0.85].every(x => [0.25, 0.5, 0.75].every(y => owner.contains(
+              document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y),
+            )));
+          };
+
+          const style = getComputedStyle(element);
+          if (style.visibility !== 'visible' || style.opacity === '0' ||
+              !fits(element.getBoundingClientRect(), element, element.parentElement)) return false;
+          if (!readText) return true;
+
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+            const parent = text.parentElement;
+            if (!text.textContent?.trim() || !parent?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+            range.selectNodeContents(text);
+            const lines = Array.from(range.getClientRects()).filter(rect => rect.width > 0 && rect.height > 0);
+            if (lines.length === 0 || !lines.every(rect => fits(rect, parent, parent))) return false;
+          }
+          return true;
+        }, inspectText);
+        if (!readable) return false;
+      }
+    }
+    return true;
+  }
+
+  /** Exercise normal click actionability on every match without following the links. */
+  async trialEachClick(links: Locator): Promise<void> {
+    for (const link of await links.all()) {
+      await link.click({ trial: true });
+    }
+  }
+
+  /** Keep interactions on the same page strictly ordered: each visit finishes before the next starts. */
+  async visitSequentially<T>(entries: readonly T[], visit: (entry: T) => Promise<void>): Promise<void> {
+    for (const entry of entries) {
+      await visit(entry);
+    }
+  }
+
   /** Clicks a locator with the optional Playwright click settings. */
   click(locator: Locator, ...args: Parameters<Locator['click']>): ReturnType<Locator['click']> {
     return this.perform('Click', () => locator.click(...args), locator);

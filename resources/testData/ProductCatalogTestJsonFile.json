@@ -1,0 +1,18 @@
+{
+  "tc183": { "heading": "All Products" },
+  "tc184": { "heading": "All Products" },
+  "tc185": { "heading": "All Products" },
+  "tc187": {
+    "heading": "All Products",
+    "mobile": { "width": 390, "height": 844 },
+    "tablet": { "width": 768, "height": 1024 },
+    "desktop": { "width": 1920, "height": 1080 },
+    "quantity": "1"
+  },
+  "tc188": {
+    "heading": "All Products",
+    "viewport": { "width": 1920, "height": 1080 },
+    "firstQuantity": "1",
+    "secondQuantity": "2"
+  }
+}
