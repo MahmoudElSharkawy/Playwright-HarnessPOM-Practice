@@ -62,6 +62,13 @@ export class HeaderPage {
   }
 
   ///// Validations
+  async verifyProductsNavigation(): Promise<void> {
+    await step('Verify Products navigation is available', async () => {
+      await expectToBeVisible('Products navigation', this.products_link);
+      await expectToBeEnabled('Products navigation', this.products_link);
+    });
+  }
+
   async verifyGuest(): Promise<void> {
     await step('Verify the customer remains unauthenticated', async () => {
       await expectToBeVisible('Signup / Login', this.signupLogin_link);

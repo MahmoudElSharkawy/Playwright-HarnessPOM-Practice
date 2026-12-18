@@ -9,7 +9,13 @@ import {
   expectToHaveNoHorizontalOverflow, expectToHaveScrolledFrom,
   expectToShowPlaceholder, expectNotToShowPlaceholder,
   expectToBeAdjacent, expectAllToBeVisibleAndEnabled, expectViewportTargetsToReceivePointer,
+  expectToBe, expectToHaveCount,
 } from '../utils/Expects';
+
+export interface CatalogProduct {
+  name: string;
+  destination: string;
+}
 
 export class ProductsPage {
   readonly page: Page;
@@ -22,9 +28,13 @@ export class ProductsPage {
   private readonly catalog_header: Locator;
   private readonly category_header: Locator;
   private readonly productCards_card: Locator;
+  private readonly cardsWithDetails_card: Locator;
   private readonly productNames_txt: Locator;
+  private readonly productPrices_txt: Locator;
+  private readonly firstProductName_txt: Locator;
   private readonly productActions_button: Locator;
   private readonly productDetails_link: Locator;
+  private readonly firstProductDetails_link: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -36,8 +46,15 @@ export class ProductsPage {
     this.category_header = page.getByRole('heading', { name: 'Category', exact: true });
     this.productCards_card = page.locator('.product-image-wrapper');
     this.productNames_txt = this.productCards_card.locator('.productinfo p');
+    this.productPrices_txt = this.productCards_card.locator('.productinfo h2');
+    this.firstProductName_txt = this.productCards_card.first().locator('.productinfo p');
     this.productActions_button = this.productCards_card.locator('.productinfo').getByText('Add to cart', { exact: true });
     this.productDetails_link = this.productCards_card.getByRole('link', { name: /View Product$/ });
+    this.firstProductDetails_link = this.productCards_card.first().getByRole('link', { name: /View Product$/ });
+    const productDestination = page.getByRole('link', { name: /View Product$/ }).and(
+      page.locator('a[href^="/product_details/"]'),
+    );
+    this.cardsWithDetails_card = this.productCards_card.filter({ has: productDestination });
   }
 
   private addToCart_button(productName: string): Locator {
@@ -46,6 +63,15 @@ export class ProductsPage {
       .filter({ has: this.page.getByText(productName, { exact: true }) })
       .locator('.productinfo')
       .getByText('Add to cart', { exact: true });
+  }
+
+  private viewProduct_link(product: CatalogProduct): Locator {
+    const card = this.productCards_card.filter({
+      has: this.page.locator('.productinfo').getByText(product.name, { exact: true }),
+    });
+    return card.getByRole('link', { name: /View Product$/ }).and(
+      this.page.locator('a[href=' + JSON.stringify(product.destination) + ']'),
+    );
   }
 
   ///// Actions
@@ -72,6 +98,51 @@ export class ProductsPage {
     await step(`Open Products at ${viewport.width} by ${viewport.height}`, async () => {
       await this.page.setViewportSize(viewport);
       await this.navigate();
+    });
+  }
+
+  async readCatalogProducts(): Promise<CatalogProduct[]> {
+    return step('Record each catalog product name and View Product destination', async () =>
+      this.productCards_card.evaluateAll(cards => cards.map(card => ({
+        name: card.querySelector<HTMLElement>('.productinfo p')?.innerText.trim() ?? '',
+        destination: card.querySelector('a[href^="/product_details/"]')?.getAttribute('href') ?? '',
+      }))),
+    );
+  }
+
+  async readFirstCatalogProduct(): Promise<CatalogProduct> {
+    return step('Record the first displayed product and its View Product destination', async () => ({
+      name: (await this.firstProductName_txt.innerText()).trim(),
+      destination: await this.firstProductDetails_link.getAttribute('href') ?? '',
+    }));
+  }
+
+  async openFirstProductDetails(): Promise<void> {
+    await step('Select View Product for the first catalog item', async () => this.ui.click(this.firstProductDetails_link));
+  }
+
+  async openProductDetails(product: CatalogProduct): Promise<void> {
+    await step('Select View Product for ' + product.name, async () => this.ui.click(this.viewProduct_link(product)));
+  }
+
+  async visitRemainingCatalogProducts(
+    catalog: CatalogProduct[],
+    visit: (product: CatalogProduct) => Promise<void>,
+  ): Promise<void> {
+    await step('Visit every remaining product from the recorded catalog', async () =>
+      this.ui.visitSequentially(catalog.slice(1), visit),
+    );
+  }
+
+  async inspectCatalogByScrolling(): Promise<boolean> {
+    return step('Scroll to every catalog card and its displayed values and View Product action', async () => {
+      await this.page.mouse.move(0, 0);
+      const cardsReadable = await this.ui.areReadableAfterScrolling([this.productCards_card], false);
+      const contentReadable = await this.ui.areReadableAfterScrolling([
+        this.productNames_txt, this.productPrices_txt, this.productDetails_link,
+      ]);
+      await this.ui.trialEachClick(this.productDetails_link);
+      return cardsReadable && contentReadable;
     });
   }
 
@@ -121,6 +192,46 @@ export class ProductsPage {
       await expectToHaveURL(this.page, this.url);
       await expectToHaveText('the catalog heading', this.catalog_header, expectedHeading);
       await expectNotToHaveCount('the catalog product names', this.productNames_txt, 0, 'product');
+    });
+  }
+
+  async verifyCatalogLayout(readable: boolean): Promise<void> {
+    await step('Verify every catalog card is readable and its View Product action is unobstructed', async () => {
+      await expectToHaveMatchingCount('the displayed product names', this.productNames_txt, this.productCards_card, 'name');
+      await expectToHaveMatchingCount('the displayed prices', this.productPrices_txt, this.productCards_card, 'price');
+      await expectToHaveMatchingCount('the View Product actions', this.productDetails_link, this.productCards_card, 'link');
+      await expectAllToBeVisibleAndEnabled('the View Product actions', this.productDetails_link);
+      await expectToHaveNoHorizontalOverflow('the product catalog', this.page);
+      expectToBe('whether each catalog card and its contents can be read and reached', readable, true);
+    });
+  }
+
+  async verifyCatalogEntries(): Promise<void> {
+    await step('Verify the catalog displays product entries', async () =>
+      expectAllToBeVisibleAndEnabled('the catalog product names', this.productNames_txt),
+    );
+  }
+
+  async verifyFirstCatalogProduct(product: CatalogProduct): Promise<void> {
+    await step('Verify the first catalog item has a displayed name and its own View Product action', async () => {
+      await expectToBeVisible('the first catalog product name', this.firstProductName_txt);
+      await expectToHaveText('the first catalog product name', this.firstProductName_txt, product.name, { useInnerText: true });
+      expectToBe('whether the first product has a name and its own destination', product.name !== '' && /^\/product_details\/\d+$/.test(product.destination), true);
+      await expectToHaveAttribute('the first View Product action', this.firstProductDetails_link, 'href', product.destination);
+    });
+  }
+
+  async verifyCatalogProductActions(catalog: CatalogProduct[]): Promise<void> {
+    await step('Verify every catalog product has its own View Product action', async () => {
+      await this.verifyCatalogEntries();
+      await expectToHaveCount('the catalog product names', this.productNames_txt, catalog.length, 'name');
+      await expectToHaveCount('the observed catalog actions', this.productDetails_link, catalog.length, 'link');
+      await expectToHaveMatchingCount('the cards with product-specific View Product actions', this.cardsWithDetails_card, this.productCards_card, 'card');
+      await expectAllToBeVisibleAndEnabled('the catalog View Product actions', this.productDetails_link);
+      expectToBe('whether every recorded name and product-specific destination is present', catalog.length > 0 && catalog.every(
+        product => product.name !== '' && /^\/product_details\/\d+$/.test(product.destination),
+      ), true);
+      expectToBe('the number of distinct product destinations', new Set(catalog.map(product => product.destination)).size, catalog.length);
     });
   }
 
